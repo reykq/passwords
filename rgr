@@ -1,0 +1,154 @@
+using System;
+using System.Linq;
+using System.Text;
+
+class Program
+{
+    static void Main()
+    {
+        Console.OutputEncoding = Encoding.UTF8;
+        Console.InputEncoding = Encoding.UTF8;
+        while (true)
+        {
+            Console.Clear();
+
+            Console.WriteLine("=== СИСТЕМА ГЕНЕРАЦІЇ ТА ПЕРЕВІРКИ ПАРОЛІВ ===");
+            Console.WriteLine("1 - Згенерувати пароль");
+            Console.WriteLine("2 - Перевірити пароль");
+            Console.WriteLine("0 - Вихід");
+            Console.Write("Оберіть дію: ");
+
+            string choice = Console.ReadLine();
+
+            switch (choice)
+            {
+                case "1":
+                    GeneratePasswordMenu();
+                    break;
+
+                case "2":
+                    CheckPasswordMenu();
+                    break;
+
+                case "0":
+                    return;
+
+                default:
+                    Console.WriteLine("Потрібно вибрати 1, 2 або 0.");
+                    Pause();
+                    break;
+            }
+        }
+    }
+
+    static void GeneratePasswordMenu()
+    {
+        Console.Clear();
+
+        Console.Write("Введіть довжину пароля: ");
+        int length = int.Parse(Console.ReadLine());
+
+        Console.Write("Використовувати великі літери? (y/n): ");
+        bool useUpper = Console.ReadLine().ToLower() == "y";
+
+        Console.Write("Використовувати малі літери? (y/n): ");
+        bool useLower = Console.ReadLine().ToLower() == "y";
+
+        Console.Write("Використовувати цифри? (y/n): ");
+        bool useDigits = Console.ReadLine().ToLower() == "y";
+
+        Console.Write("Використовувати спецсимволи? (y/n): ");
+        bool useSpecial = Console.ReadLine().ToLower() == "y";
+
+        string password = GeneratePassword(length, useUpper, useLower, useDigits, useSpecial);
+
+        Console.WriteLine($"\nЗгенерований пароль: {password}");
+
+        Pause();
+    }
+
+    static string GeneratePassword(int length, bool upper, bool lower, bool digits, bool special)
+    {
+        string upperChars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        string lowerChars = "abcdefghijklmnopqrstuvwxyz";
+        string digitChars = "0123456789";
+        string specialChars = "!@#$%^&*()_-+=<>?";
+
+        StringBuilder chars = new StringBuilder();
+
+        if (upper) chars.Append(upperChars);
+        if (lower) chars.Append(lowerChars);
+        if (digits) chars.Append(digitChars);
+        if (special) chars.Append(specialChars);
+
+        if (chars.Length == 0)
+            return "Не вибрано жодного типу символів.";
+
+        Random random = new Random();
+
+        return new string(Enumerable
+            .Repeat(chars.ToString(), length)
+            .Select(s => s[random.Next(s.Length)])
+            .ToArray());
+    }
+
+    static void CheckPasswordMenu()
+    {
+        Console.Clear();
+
+        Console.Write("Введіть пароль для перевірки: ");
+        string password = Console.ReadLine();
+
+        CheckPassword(password);
+
+        Pause();
+    }
+
+    static void CheckPassword(string password)
+    {
+        int score = 0;
+
+        bool hasUpper = password.Any(char.IsUpper);
+        bool hasLower = password.Any(char.IsLower);
+        bool hasDigit = password.Any(char.IsDigit);
+        bool hasSpecial = password.Any(ch => !char.IsLetterOrDigit(ch));
+
+        if (password.Length >= 8)
+            score++;
+
+        if (hasUpper)
+            score++;
+
+        if (hasLower)
+            score++;
+
+        if (hasDigit)
+            score++;
+
+        if (hasSpecial)
+            score++;
+
+        Console.WriteLine("\n=== РЕЗУЛЬТАТ ПЕРЕВІРКИ ===");
+
+        Console.WriteLine($"Довжина: {password.Length}");
+        Console.WriteLine($"Великі літери: {(hasUpper ? "Так" : "Ні")}");
+        Console.WriteLine($"Малі літери: {(hasLower ? "Так" : "Ні")}");
+        Console.WriteLine($"Цифри: {(hasDigit ? "Так" : "Ні")}");
+        Console.WriteLine($"Спецсимволи: {(hasSpecial ? "Так" : "Ні")}");
+
+        Console.WriteLine();
+
+        if (score <= 2)
+            Console.WriteLine("Надійність пароля: СЛАБКИЙ");
+        else if (score <= 4)
+            Console.WriteLine("Надійність пароля: СЕРЕДНІЙ");
+        else
+            Console.WriteLine("Надійність пароля: СИЛЬНИЙ");
+    }
+
+    static void Pause()
+    {
+        Console.WriteLine("\nНатисніть будь-яку клавішу...");
+        Console.ReadKey();
+    }
+}
